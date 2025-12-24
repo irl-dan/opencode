@@ -1,0 +1,615 @@
+/**
+ * Flame Graph Styles
+ * Phase 2.2: Component-specific CSS for flame graph visualization
+ */
+
+/* ===== Container Styles ===== */
+
+.flame-graph-container {
+  /* Container should fill available space */
+  min-height: 200px;
+  background: var(--color-background-base, #ffffff);
+}
+
+.flame-graph-svg {
+  /* Prevent text selection during drag */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ===== Frame Rectangle Styles ===== */
+
+.frame-rect {
+  /* Smooth transitions for all properties */
+  transition: transform 0.15s ease-out, opacity 0.3s ease;
+}
+
+.frame-rect:hover {
+  /* Subtle scale on hover for feedback */
+  filter: brightness(1.1);
+}
+
+.frame-rect:active {
+  filter: brightness(0.95);
+}
+
+/* Pulsing animation for active frame */
+.frame-rect-pulse {
+  animation: frame-pulse 2s ease-in-out infinite;
+}
+
+@keyframes frame-pulse {
+  0%, 100% {
+    opacity: 0.3;
+    stroke-width: 2;
+  }
+  50% {
+    opacity: 0.7;
+    stroke-width: 3;
+  }
+}
+
+/* ===== Connection Line Styles ===== */
+
+.connection-line {
+  /* Smooth transitions for color changes */
+  transition: stroke 0.3s ease, opacity 0.3s ease;
+}
+
+/* ===== Zoom Controls Styles ===== */
+
+.zoom-controls {
+  /* Ensure controls stay above SVG content */
+  z-index: 10;
+}
+
+.zoom-button {
+  /* Button base styles */
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zoom-button:focus-visible {
+  outline: 2px solid var(--color-blue-500, #3B82F6);
+  outline-offset: 1px;
+}
+
+/* ===== Legend Styles ===== */
+
+.legend-container {
+  /* Consistent padding */
+}
+
+.legend-toggle {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.legend-toggle:hover {
+  background: var(--color-background-hover, rgba(0, 0, 0, 0.05));
+}
+
+.legend-toggle:focus-visible {
+  outline: 2px solid var(--color-blue-500, #3B82F6);
+  outline-offset: 1px;
+}
+
+.legend-item {
+  /* Prevent wrapping of individual items */
+  white-space: nowrap;
+}
+
+/* ===== Status-specific Styles ===== */
+
+/* Planned frames have dashed appearance */
+[data-status="planned"] rect {
+  stroke-dasharray: 4, 2;
+}
+
+/* Invalidated frames are dimmed */
+[data-status="invalidated"] {
+  opacity: 0.5;
+}
+
+[data-status="invalidated"] text {
+  fill: #4B5563 !important;
+}
+
+/* ===== Transitions ===== */
+
+/* Layout change transitions */
+.flame-graph-content {
+  transition: transform 0.2s ease-out;
+}
+
+/* Smooth status transitions */
+.frame-rect rect {
+  transition:
+    fill 0.3s ease,
+    opacity 0.3s ease,
+    stroke 0.3s ease,
+    stroke-width 0.2s ease;
+}
+
+/* ===== Responsive Adjustments ===== */
+
+@media (max-width: 640px) {
+  .zoom-controls {
+    /* Slightly larger touch targets on mobile */
+    transform: scale(1.1);
+    transform-origin: bottom right;
+  }
+
+  .legend-content {
+    /* Stack legend items on small screens */
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+/* ===== Accessibility ===== */
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .frame-rect-pulse {
+    animation: none;
+    opacity: 0.5;
+  }
+
+  .frame-rect,
+  .connection-line,
+  .flame-graph-content,
+  .frame-rect rect {
+    transition: none;
+  }
+}
+
+/* High contrast mode adjustments */
+@media (prefers-contrast: high) {
+  .frame-rect rect {
+    stroke: #000000;
+    stroke-width: 1px;
+  }
+
+  .connection-line {
+    stroke-width: 2px;
+    opacity: 1;
+  }
+}
+
+/* Focus indicators for keyboard navigation */
+.frame-rect:focus-within rect {
+  stroke: var(--color-blue-500, #3B82F6);
+  stroke-width: 2px;
+}
+
+/* ===== Tooltip Styles ===== */
+
+.flame-tooltip {
+  /* Smooth fade in */
+  animation: tooltipFadeIn 0.15s ease-out;
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Line clamp utilities for tooltip */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ===== Frame Details Panel Styles ===== */
+
+.frame-details-panel {
+  /* Slide in animation */
+  animation: slideInRight 0.2s ease-out;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.frame-details-section {
+  /* Consistent section styling */
+  border-bottom: 1px solid var(--color-border-weak-base, #e5e7eb);
+}
+
+.frame-details-section:last-child {
+  border-bottom: none;
+}
+
+/* ===== Context Menu Styles ===== */
+
+.context-menu {
+  animation: contextMenuFadeIn 0.1s ease-out;
+}
+
+@keyframes contextMenuFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.context-menu-item {
+  transition: background-color 0.1s ease;
+}
+
+.context-menu-item:hover {
+  background-color: var(--color-background-hover, rgba(0, 0, 0, 0.05));
+}
+
+.context-menu-item:active {
+  background-color: var(--color-background-active, rgba(0, 0, 0, 0.1));
+}
+
+/* ===== Focus Styles for Keyboard Navigation ===== */
+
+.frame-rect[data-focused="true"] rect {
+  stroke: var(--color-blue-400, #60A5FA) !important;
+  stroke-width: 2px !important;
+  stroke-dasharray: 4, 2;
+}
+
+/* ===== Phase 2.5: Animation Styles ===== */
+
+/* Frame creation animation - fade in + scale */
+.flame-anim-create {
+  animation: flameCreate 0.3s ease-out;
+}
+
+@keyframes flameCreate {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Frame update animation - subtle pulse */
+.flame-anim-update {
+  animation: flameUpdate 0.3s ease-in-out;
+}
+
+@keyframes flameUpdate {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.2);
+  }
+}
+
+/* Frame completion animation - shrink effect */
+.flame-anim-complete {
+  animation: flameComplete 0.3s ease-out;
+}
+
+@keyframes flameComplete {
+  0% {
+    transform: scale(1);
+    filter: brightness(1.3);
+  }
+  100% {
+    transform: scale(0.98);
+    filter: brightness(1);
+  }
+}
+
+/* Frame activation animation */
+.flame-anim-activate {
+  animation: flameActivate 0.3s ease-out;
+}
+
+@keyframes flameActivate {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+    filter: brightness(1.2);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Frame invalidation animation - cascade ripple */
+.flame-anim-invalidate {
+  animation: flameInvalidate 0.45s ease-in-out;
+}
+
+@keyframes flameInvalidate {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  25% {
+    opacity: 0.7;
+    transform: scale(0.98) translateX(-2px);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(0.96) translateX(2px);
+  }
+  75% {
+    opacity: 0.5;
+    transform: scale(0.98) translateX(-1px);
+  }
+  100% {
+    opacity: 0.5;
+    transform: scale(1) translateX(0);
+  }
+}
+
+/* Spinner animation for connection status */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Connection status indicator */
+.connection-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.connection-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transition: background-color 0.3s ease;
+}
+
+.connection-dot-connected {
+  background-color: #22C55E;
+}
+
+.connection-dot-reconnecting {
+  background-color: #F59E0B;
+  animation: connectionPulse 1.5s ease-in-out infinite;
+}
+
+.connection-dot-disconnected {
+  background-color: #EF4444;
+}
+
+@keyframes connectionPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ===== Print Styles ===== */
+
+@media print {
+  .zoom-controls {
+    display: none;
+  }
+
+  .flame-graph-container {
+    background: white;
+  }
+
+  .frame-rect-pulse {
+    animation: none;
+  }
+
+  .flame-tooltip,
+  .context-menu,
+  .frame-details-panel {
+    display: none;
+  }
+
+  /* Disable animations in print */
+  .flame-anim-create,
+  .flame-anim-update,
+  .flame-anim-complete,
+  .flame-anim-activate,
+  .flame-anim-invalidate {
+    animation: none;
+  }
+}
+
+/* Disable Phase 2.5 animations for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .flame-anim-create,
+  .flame-anim-update,
+  .flame-anim-complete,
+  .flame-anim-activate,
+  .flame-anim-invalidate,
+  .connection-dot-reconnecting {
+    animation: none;
+  }
+}
+
+/* ===== Phase 2.6: Loading States ===== */
+
+/* Skeleton loader animation */
+@keyframes skeleton-pulse {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.skeleton-pulse {
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+/* Progress bar indeterminate animation */
+@keyframes progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+.animate-progress-indeterminate {
+  animation: progress-indeterminate 1.5s ease-in-out infinite;
+}
+
+/* ===== Phase 2.6: Search Bar Styles ===== */
+
+.flame-search-input {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.flame-search-input:focus {
+  border-color: var(--color-accent-base, #3B82F6);
+  box-shadow: 0 0 0 2px var(--color-accent-base, #3B82F6) / 0.2;
+}
+
+/* Search result highlight */
+.search-highlight {
+  background-color: #FEF08A;
+  color: #854D0E;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* Line clamp for search results */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ===== Phase 2.6: Filter Dropdown Styles ===== */
+
+.filter-dropdown-menu {
+  animation: dropdownFadeIn 0.1s ease-out;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===== Phase 2.6: Error Boundary Styles ===== */
+
+.flame-error-container {
+  animation: errorFadeIn 0.2s ease-out;
+}
+
+@keyframes errorFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ===== Phase 2.6: Accessibility Enhancements ===== */
+
+/* Screen reader only class */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Focus visible styles for keyboard navigation */
+.flame-focusable:focus-visible {
+  outline: 2px solid var(--color-accent-base, #3B82F6);
+  outline-offset: 2px;
+}
+
+/* High contrast mode enhancements */
+@media (prefers-contrast: high) {
+  .flame-search-input {
+    border-width: 2px;
+  }
+
+  .filter-dropdown-menu {
+    border-width: 2px;
+  }
+
+  .search-highlight {
+    background-color: #000;
+    color: #FFF;
+  }
+
+  .skeleton-pulse {
+    animation: none;
+    opacity: 0.6;
+    background-color: #666;
+  }
+}
+
+/* Reduced motion for Phase 2.6 animations */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-pulse,
+  .animate-progress-indeterminate {
+    animation: none;
+  }
+
+  .filter-dropdown-menu,
+  .flame-error-container {
+    animation: none;
+  }
+}

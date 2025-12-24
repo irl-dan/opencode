@@ -52,6 +52,10 @@ export const { use: useLayout, provider: LayoutProvider } = createSimpleContext(
         session: {
           width: 600,
         },
+        flame: {
+          opened: false,
+          width: 320,
+        },
         sessionTabs: {} as Record<string, SessionTabs>,
       }),
     )
@@ -180,6 +184,38 @@ export const { use: useLayout, provider: LayoutProvider } = createSimpleContext(
             setStore("session", { width })
           } else {
             setStore("session", "width", width)
+          }
+        },
+      },
+      flame: {
+        opened: createMemo(() => store.flame?.opened ?? false),
+        width: createMemo(() => store.flame?.width ?? 320),
+        open() {
+          if (!store.flame) {
+            setStore("flame", { opened: true, width: 320 })
+          } else {
+            setStore("flame", "opened", true)
+          }
+        },
+        close() {
+          if (!store.flame) {
+            setStore("flame", { opened: false, width: 320 })
+          } else {
+            setStore("flame", "opened", false)
+          }
+        },
+        toggle() {
+          if (!store.flame) {
+            setStore("flame", { opened: true, width: 320 })
+          } else {
+            setStore("flame", "opened", (x) => !x)
+          }
+        },
+        resize(width: number) {
+          if (!store.flame) {
+            setStore("flame", { opened: true, width })
+          } else {
+            setStore("flame", "width", width)
           }
         },
       },

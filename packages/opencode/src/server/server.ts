@@ -1,3 +1,5 @@
+import * as fs from "fs"
+import * as path from "path"
 import { BusEvent } from "@/bus/bus-event"
 import { Bus } from "@/bus"
 import { GlobalBus } from "@/bus/global"
@@ -2240,6 +2242,158 @@ export namespace Server {
         }),
         async (c) => {
           return c.json(await Format.status())
+        },
+      )
+      .post(
+        "/flame/tool",
+        describeRoute({
+          summary: "Execute flame tool directly",
+          description: "Execute a flame graph management tool directly from the UI. Tools include push, pop, plan, activate, invalidate, set_goal, add_artifact, add_decision.",
+          operationId: "flame.tool",
+          responses: {
+            200: {
+              description: "Tool execution result",
+              content: {
+                "application/json": {
+                  schema: resolver(
+                    z
+                      .object({
+                        success: z.boolean(),
+                        result: z.string().optional(),
+                        error: z.string().optional(),
+                      })
+                      .meta({ ref: "FlameToolResult" }),
+                  ),
+                },
+              },
+            },
+            ...errors(400),
+          },
+        }),
+        validator(
+          "json",
+          z.object({
+            tool: z.string().meta({ description: "Tool name (e.g., 'push', 'pop', 'plan')" }),
+            args: z.record(z.string(), z.any()).meta({ description: "Tool arguments" }),
+          }),
+        ),
+        async (c) => {
+          const { tool: toolName, args } = c.req.valid("json")
+          const fullToolName = `flame_${toolName}`
+
+          try {
+            // Get all tools including plugin tools
+            const tools = await ToolRegistry.tools("anthropic")
+            const flameTool = tools.find((t) => t.id === fullToolName)
+
+            if (!flameTool) {
+              return c.json(
+                {
+                  success: false,
+                  error: `Tool '${fullToolName}' not found. Available flame tools: ${tools
+                    .filter((t) => t.id.startsWith("flame_"))
+                    .map((t) => t.id)
+                    .join(", ")}`,
+                },
+                400,
+              )
+            }
+
+            // Create a minimal context for tool execution
+            const mockContext = {
+              sessionID: "flame-ui",
+              messageID: "flame-ui-" + Date.now(),
+              agent: "flame-ui",
+              abort: new AbortController().signal,
+              callID: "flame-ui-call-" + Date.now(),
+              metadata: () => {},
+            }
+
+            // Execute the tool
+            const result = await flameTool.execute(args, mockContext)
+
+            return c.json({
+              success: true,
+              result: typeof result === "string" ? result : result.output || JSON.stringify(result),
+            })
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error)
+            log.error("flame tool execution failed", { tool: fullToolName, error: message })
+            return c.json(
+              {
+                success: false,
+                error: message,
+              },
+              400,
+            )
+          }
+        },
+      )
+      .get(
+        "/flame/state",
+        describeRoute({
+          summary: "Get flame graph state",
+          description: "Get the flame graph state for UI rendering. Reads directly from .opencode/flame/state.json.",
+          operationId: "flame.state",
+          responses: {
+            200: {
+              description: "Flame graph state",
+              content: {
+                "application/json": {
+                  schema: resolver(
+                    z
+                      .object({
+                        version: z.number(),
+                        frames: z.record(
+                          z.string(),
+                          z.object({
+                            sessionID: z.string(),
+                            parentSessionID: z.string().optional(),
+                            status: z.enum([
+                              "planned",
+                              "in_progress",
+                              "completed",
+                              "failed",
+                              "blocked",
+                              "invalidated",
+                            ]),
+                            goal: z.string(),
+                            createdAt: z.number(),
+                            updatedAt: z.number(),
+                            artifacts: z.array(z.string()),
+                            decisions: z.array(z.string()),
+                            compactionSummary: z.string().optional(),
+                            logPath: z.string().optional(),
+                            invalidationReason: z.string().optional(),
+                            invalidatedAt: z.number().optional(),
+                            plannedChildren: z.array(z.string()).optional(),
+                          }),
+                        ),
+                        activeFrameID: z.string().optional(),
+                        rootFrameIDs: z.array(z.string()),
+                        updatedAt: z.number(),
+                      })
+                      .meta({ ref: "FlameState" }),
+                  ),
+                },
+              },
+            },
+          },
+        }),
+        async (c) => {
+          const stateFile = path.join(Instance.directory, ".opencode", "flame", "state.json")
+          try {
+            const content = await fs.promises.readFile(stateFile, "utf-8")
+            return c.json(JSON.parse(content))
+          } catch (error) {
+            // Return empty state if file doesn't exist
+            return c.json({
+              version: 1,
+              frames: {},
+              rootFrameIDs: [],
+              updatedAt: Date.now(),
+            })
+          }
         },
       )
       .post(
